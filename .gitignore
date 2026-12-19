@@ -1,0 +1,19 @@
+# CMake and compiler outputs
+/build/
+/build-*/
+/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+CTestTestfile.cmake
+cmake_install.cmake
+*.o
+*.a
+*.so
+*.out
+
+# Local editor settings and logs
+.vscode/
+.idea/
+*.log
+.DS_Store

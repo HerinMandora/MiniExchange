@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f6f3"><title>MiniExchange · Exchange simulator</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/charts.js"></script><script defer src="/app.js"></script>
+</head><body>
+<header><div class="mast"><div class="brand">MiniExchange</div><span class="descriptor">Electronic Exchange Simulator <b>·</b> C++20</span>
+<div class="connection"><span>Simulated market</span><strong id="status" role="status">Connecting</strong></div></div>
+<nav class="tabs" aria-label="Workspace" role="tablist">
+<button id="tab-market" role="tab" aria-controls="market" aria-selected="true">Market Terminal</button>
+<button id="tab-engine" role="tab" aria-controls="engine" aria-selected="false" tabindex="-1">Exchange Engine</button>
+<button id="tab-lab" role="tab" aria-controls="lab" aria-selected="false" tabindex="-1">Performance Lab</button>
+</nav></header>
+<main>
+<div class="view-head"><h1 id="view-title">Market terminal</h1><div class="controls">
+<label for="speed">Target rate</label><select id="speed" disabled><option value="45">45 orders/s</option></select>
+<button id="toggle" class="primary" disabled>Start</button><button id="reset" disabled>Reset</button>
+</div></div>
+<p id="message" class="notice" role="status" hidden></p>
+<section id="market" role="tabpanel" aria-labelledby="tab-market">
+<div id="instruments" class="instruments" aria-label="Select stock"></div>
+<div class="market-top">
+<article class="panel"><div class="panel-head"><h2>Execution price</h2><span id="chart-stock"></span></div>
+<div class="quote"><div><strong id="price">—</strong><small id="change"></small></div><dl class="inside">
+<div><dt>Best bid</dt><dd id="bid">—</dd></div><div><dt>Best ask</dt><dd id="ask">—</dd></div><div><dt>Spread</dt><dd id="spread">—</dd></div></dl></div>
+<figure><figcaption>USD <span>Last 96 executions · trade ID</span></figcaption><div class="plot price-plot"><canvas id="chart" aria-label="Executed prices by trade ID"></canvas></div></figure></article>
+<article class="panel ticket"><div class="panel-head"><h2>Order entry</h2><span id="ticket-stock"></span></div>
+<form id="ticket"><fieldset class="sides"><legend class="sr">Order side</legend><label><input type="radio" name="side" value="buy" checked><span>Buy</span></label><label><input type="radio" name="side" value="sell"><span>Sell</span></label></fieldset>
+<div class="fields"><label>Order type<select id="order-type"><option value="market">Market</option><option value="limit">Limit</option></select></label>
+<label>Quantity <input id="quantity" type="number" min="1" max="2147483647" step="1" value="10" required></label></div>
+<label id="price-field" hidden>Limit price (USD)<input id="limit-price" type="number" min="0.01" max="21474836.47" step="0.01"></label>
+<button class="primary" id="submit-order" disabled>Submit buy order</button>
+<output id="receipt" aria-live="polite">No manual order submitted.</output></form></article>
+</div>
+<div class="market-bottom">
+<article class="panel"><div class="panel-head"><h2>Order book</h2><span>10 levels / side</span></div>
+<table class="book"><thead><tr><th>Bid qty</th><th>Bid price</th><th>Ask price</th><th>Ask qty</th></tr></thead><tbody id="depth"></tbody></table></article>
+<article class="panel"><div class="panel-head"><h2>Cumulative depth</h2><span class="legend"><i class="bid-key"></i>Bids <i class="ask-key"></i>Asks</span></div>
+<figure><figcaption>Shares <span>Price (USD)</span></figcaption><div class="plot depth-plot"><canvas id="depth-chart" aria-label="Cumulative visible bid and ask quantities by price"></canvas></div></figure></article>
+<article class="panel"><div class="panel-head"><h2>Recent executions</h2><span id="tape-symbol"></span></div>
+<table><thead><tr><th>Trade ID</th><th>Side</th><th>USD</th><th>Qty</th><th>Value (USD)</th></tr></thead><tbody id="tape"></tbody></table></article>
+</div><dl class="stats terminal-stats" id="terminal-stats" aria-label="Exchange telemetry"></dl></section>
+<section id="engine" role="tabpanel" aria-labelledby="tab-engine" hidden>
+<article class="panel architecture"><div class="panel-head"><h2>Order processing path</h2><span>C++20 · live state</span></div>
+<div class="pipeline" id="pipeline"></div><p id="node-detail"></p></article>
+<dl class="stats" id="engine-stats"></dl>
+<div class="pair"><article class="panel"><div class="panel-head"><h2>Order throughput</h2><span>Orders/s</span></div><figure><figcaption>Trailing second <span>Session time</span></figcaption><div class="plot"><canvas id="engine-rate" aria-label="Measured order throughput"></canvas></div></figure></article>
+<article class="panel"><div class="panel-head"><h2>Processing latency</h2><span class="legend"><i></i>Mean <i class="dash"></i>P99</span></div><figure><figcaption>Microseconds <span>Session time</span></figcaption><div class="plot"><canvas id="engine-latency" aria-label="Average and P99 matching latency"></canvas></div></figure></article></div>
+<article class="panel"><div class="panel-head"><h2>Processing events</h2><span>Latest 12 submissions</span></div><div class="table-scroll"><table><thead><tr><th>Sequence</th><th>Source</th><th>Symbol</th><th>Order</th><th>Qty</th><th>Filled</th><th>Resting</th><th>Expired</th><th>Result</th><th>Latency (µs)</th></tr></thead><tbody id="events"></tbody></table></div></article>
+<p class="footnote">The matching thread alone changes the books during trading. Each order takes the best eligible price, then the oldest resting order at that price.</p>
+</section>
+<section id="lab" role="tabpanel" aria-labelledby="tab-lab" hidden>
+<article class="panel workload"><div class="panel-head"><h2>Live simulation workload</h2><span id="seed"></span></div><form id="workload"><label>Trader threads (1–32)<input id="threads" type="number" min="1" max="32" step="1" required></label><label>Target orders/s (1–1,000)<input id="target" type="number" min="1" max="1000" step="1" required></label><button class="primary" id="apply" disabled>Apply workload</button></form></article>
+<dl class="stats" id="lab-stats"></dl>
+<div class="pair"><article class="panel"><div class="panel-head"><h2>Target vs. actual throughput</h2><span class="legend"><i></i>Actual <i class="dash"></i>Target</span></div><figure><figcaption>Orders/s <span>Session time</span></figcaption><div class="plot"><canvas id="lab-rate" aria-label="Target versus actual throughput over time"></canvas></div></figure></article>
+<article class="panel"><div class="panel-head"><h2>Latency distribution</h2><span id="sample-count"></span></div><div id="distribution"></div></article></div>
+<article class="panel captures"><div class="panel-head"><h2>Workload captures</h2><div class="capture-controls"><label for="duration">Window</label><select id="duration"><option value="3">3 seconds</option><option value="5" selected>5 seconds</option><option value="10">10 seconds</option></select><button id="capture" class="primary" disabled>Capture workload</button></div></div>
+<p class="inline-note" id="capture-status" role="status">Capture a running interval to compare workloads in this tab.</p>
+<div class="table-scroll"><table><thead><tr><th>Start time</th><th>Threads</th><th>Target/s</th><th>Actual/s</th><th>Mean µs</th><th>P99 µs</th><th>Orders</th><th>Elapsed</th></tr></thead><tbody id="captures"></tbody></table></div></article>
+<article class="panel benchmark"><div class="panel-head"><h2>Isolated matching benchmark</h2><span>Recorded local runs</span></div>
+<div class="bench-body"><div><p>1,000,000 pre-generated orders per run. GCC 15.2 Release on an AMD Ryzen 7 7445HS, seed 42, six trader streams.</p><p class="muted">The benchmark calls the matcher directly. Live throughput includes queueing and pacing. Both latency measurements time the engine submission call.</p></div>
+<table><thead><tr><th>Run</th><th>Orders/s</th><th>Mean µs</th><th>P99 µs</th></tr></thead><tbody>
+<tr><td>1</td><td>8,803,874</td><td>0.091</td><td>0.271</td></tr><tr><td>2</td><td>8,280,233</td><td>0.098</td><td>0.341</td></tr><tr><td>3</td><td>8,816,453</td><td>0.091</td><td>0.281</td></tr>
+</tbody></table></div></article>
+</section></main></body></html>
