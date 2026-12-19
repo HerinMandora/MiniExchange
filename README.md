@@ -119,5 +119,3 @@ The 13 CTest cases cover matching on both sides, FIFO priority, partial fills, i
 - The browser keeps up to two minutes of polled chart history and the latest 12 completed captures in memory. Refreshing the page clears these records. The isolated benchmark table reproduces the recorded laptop runs in the Benchmark section.
 - For replay, use the same build, seed, trader count, number of orders, and sequence of manual submissions and workload changes. Wall-clock sampling, operating-system scheduling, and measured latency vary between runs.
 - This is a simplified continuous market with synthetic flow. It omits balances, fees, auctions, and persistence. The HTTP server handles one local client connection at a time. Keep the source dashboard directory in place when running the built binary.
-
-For a guided walk through the implementation, see [LEARNING.md](LEARNING.md).
